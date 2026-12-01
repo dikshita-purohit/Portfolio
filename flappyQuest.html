@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>FlappyShift — Prototype — Dikshita</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "secondary": "#d0bcff",
+                        "on-primary-container": "#400071",
+                        "surface-container-high": "#2e2832",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed": "#3e0022",
+                        "error": "#ffb4ab",
+                        "tertiary-container": "#f751a1",
+                        "primary-container": "#b76dff",
+                        "on-primary-fixed": "#2c0051",
+                        "on-secondary": "#3c0091",
+                        "on-primary-fixed-variant": "#6900b3",
+                        "background": "#16111b",
+                        "on-secondary-container": "#c4abff",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "primary": "#ddb7ff",
+                        "error-container": "#93000a",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "on-primary": "#490080",
+                        "tertiary-fixed": "#ffd9e4",
+                        "surface": "#16111b",
+                        "surface-tint": "#ddb7ff",
+                        "surface-container": "#231e27",
+                        "inverse-surface": "#eadfed",
+                        "surface-dim": "#16111b",
+                        "surface-bright": "#3d3741",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed": "#e9ddff",
+                        "inverse-on-surface": "#342e38",
+                        "tertiary": "#ffb0cd",
+                        "on-tertiary-container": "#570032",
+                        "surface-variant": "#39323d",
+                        "on-tertiary": "#640039",
+                        "on-tertiary-fixed-variant": "#8c0053",
+                        "surface-container-low": "#1f1a23",
+                        "on-surface-variant": "#cfc2d6",
+                        "on-background": "#eadfed",
+                        "on-secondary-fixed": "#23005c",
+                        "surface-container-highest": "#39323d",
+                        "primary-fixed": "#f0dbff",
+                        "on-surface": "#eadfed",
+                        "secondary-container": "#571bc1",
+                        "inverse-primary": "#842bd2",
+                        "outline-variant": "#4d4354",
+                        "outline": "#988d9f",
+                        "primary-fixed-dim": "#ddb7ff",
+                        "tertiary-fixed-dim": "#ffb0cd",
+                        "surface-container-lowest": "#110c15"
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"
+                    },
+                    fontFamily: {
+                        "label-mono": ["Space Grotesk"],
+                        "headline-md": ["Sora"],
+                        "headline-lg-mobile": ["Sora"],
+                        "label-caps": ["Space Grotesk"],
+                        "headline-lg": ["Sora"],
+                        "display-xl": ["Sora"],
+                        "body-md": ["Manrope"],
+                        "body-lg": ["Manrope"]
+                    }
+                }
+            }
+        }
+
+        document.querySelectorAll('#nav-menu a, #nav-menu button').forEach(item => {
+            item.addEventListener('click', () => {
+                document.getElementById('nav-toggle').checked = false;
+            });
+        });
+    </script>
+    <style>
+        body {
+            background-color: #110c15;
+            color: #eadfed;
+            overflow-x: hidden;
+        }
+
+        .ethereal-mist {
+            background: radial-gradient(circle at 50% 50%, rgba(221, 183, 255, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cyan-grid {
+            background-image: linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .glass-panel {
+            backdrop-filter: blur(20px);
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(208, 188, 255, 0.1);
+        }
+
+        .portal-frame {
+            mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
+            -webkit-mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
+        }
+
+        .skill-orb {
+            box-shadow: 0 0 20px rgba(221, 183, 255, 0.2);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .timeline-glow {
+            box-shadow: 0 0 15px rgba(208, 188, 255, 0.5);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        #nav-toggle:checked~#nav-menu {
+            display: flex;
+        }
+
+        #nav-toggle:not(:checked)~#nav-menu {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            #nav-menu {
+                display: flex !important;
+            }
+        }
+
+        section[id] {
+            scroll-margin-top: 7rem;
+        }
+    </style>
+</head>
+
+<body class="font-body-md text-sm sm:text-base selection:bg-primary/30 selection:text-white">
+
+    <!-- Top Nav -->
+    <nav
+        class="fixed top-0 left-2 right-2 sm:left-4 sm:right-4 bg-surface/40 backdrop-blur-xl rounded-2xl mt-4 border border-primary/20 shadow-[0_0_20px_rgba(183,109,255,0.2)] z-50 transition-all duration-300 ease-out px-4 sm:px-8 md:px-16 lg:px-20 py-4">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap justify-between items-center">
+            <div
+                class="text-xl sm:text-2xl md:text-3xl font-bold text-primary drop-shadow-[0_0_10px_rgba(221,183,255,0.5)] font-headline-lg">
+                FlappyShift</div>
+            <input type="checkbox" id="nav-toggle" class="hidden" />
+            <label for="nav-toggle"
+                class="md:hidden flex items-center p-2 text-on-surface-variant hover:text-primary cursor-pointer select-none"><span
+                    class="material-symbols-outlined text-3xl">menu</span></label>
+            <div id="nav-menu"
+                class="hidden md:flex flex-col md:flex-row w-full md:w-auto mt-4 md:mt-0 gap-4 md:gap-8 items-center border-t border-outline-variant/10 md:border-t-0 pt-4 md:pt-0">
+                <a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-xs tracking-wider uppercase"
+                    href="index.html">Home</a><a
+                    class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-xs tracking-wider uppercase"
+                    href="#overview">Overview</a><a
+                    class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-xs tracking-wider uppercase"
+                    href="#game">The Game</a><a
+                    class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-xs tracking-wider uppercase"
+                    href="#lab">Design Lab</a>
+                <a class="w-full md:w-auto text-center px-6 py-2 bg-primary text-on-primary-container rounded-full font-bold hover:shadow-[0_0_20px_rgba(221,183,255,0.6)] transition-all text-sm"
+                    href="Folder/Dikshita%20(6).pdf">Resume</a>
+                <a class="w-full md:w-auto text-center px-6 py-2 bg-primary text-on-primary-container rounded-full font-bold hover:shadow-[0_0_20px_rgba(221,183,255,0.6)] transition-all text-sm"
+                    href="#contact">Contact Me</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 min-h-screen relative">
+        <div class="absolute inset-0 ethereal-mist"></div>
+        <div class="absolute inset-0 cyan-grid opacity-20 pointer-events-none"></div>
+
+        <!-- Hero -->
+        <section id="overview" class="relative px-4 sm:px-8 md:px-16 lg:px-20 py-12 md:py-20 overflow-hidden">
+            <div class="max-w-[1440px] mx-auto flex flex-col-reverse md:flex-row items-center gap-12">
+                <div class="flex-1 z-10 text-center md:text-left w-full">
+                    <span class="font-label-caps text-xs text-primary tracking-widest mb-4 block font-bold">UNITY · C# ·
+                        ARCADE PROTOTYPE</span>
+                    <h1
+                        class="text-4xl sm:text-5xl lg:text-6xl font-black text-on-background mb-6 leading-tight font-display-xl">
+                        Flappy<span class="text-tertiary">Shift</span></h1>
+                    <p class="text-xl sm:text-2xl text-secondary mb-2 font-semibold">Fly, Land, Play!</p>
+                    <p class="text-base text-on-surface-variant mb-8">Developed by <span
+                            class="text-primary font-bold">Dikshita</span> · Playable prototype</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <a href="https://dikshita-purohit.itch.io/flappyshift" target="_blank" rel="noopener"
+                            class="px-8 py-4 bg-primary text-on-primary-container rounded-lg font-bold hover:scale-105 transition-transform flex items-center justify-center gap-2 shadow-lg"><span
+                                class="material-symbols-outlined">play_circle</span> Play on itch.io</a>
+                        <a href="index.html#DesignLab"
+                            class="px-8 py-4 border border-primary text-primary rounded-lg font-bold hover:bg-primary/10 transition-all text-center">←
+                            Back to Prototypes</a>
+                    </div>
+                </div>
+                <div class="flex-1 w-full max-w-sm sm:max-w-md md:max-w-none">
+                    <div
+                        class="w-full aspect-square relative glass-panel rounded-full portal-frame p-4 sm:p-8 flex items-center justify-center">
+                        <img class="w-full h-full object-inherit rounded-full mix-blend-screen opacity-80"
+                            alt="Gothic vampire hunt cinematic concept art" src="images/fly.png" />
+                        <div
+                            class="absolute inset-0 border-[2px] border-dashed border-primary/40 rounded-full animate-[spin_20s_linear_infinite]">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prototype notice -->
+        <section class="px-4 sm:px-8 md:px-16 lg:px-20 relative">
+            <div
+                class="max-w-[1440px] mx-auto glass-panel p-6 sm:p-8 rounded-3xl border border-tertiary/30 flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
+                <span class="material-symbols-outlined text-tertiary text-4xl shrink-0">construction</span>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-tertiary mb-1">Prototype Build</h2>
+                    <p class="text-sm sm:text-base text-on-surface-variant">FlappyShift uses placeholder art and has no
+                        final assets yet. The focus is the gameplay loop, and the full build is playable in your browser
+                        on itch.io.</p>
+                </div>
+                <a href="https://dikshita-purohit.itch.io/flappyshift" target="_blank" rel="noopener"
+                    class="px-6 py-3 border border-tertiary text-tertiary rounded-lg font-bold hover:bg-tertiary/10 transition-all text-center whitespace-nowrap">Open
+                    itch.io Page</a>
+            </div>
+        </section>
+
+
+        <!-- Stat strip -->
+        <section class="px-4 sm:px-8 md:px-16 lg:px-20 py-10 relative">
+            <div class="max-w-[1440px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="glass-panel rounded-2xl p-4 text-center">
+                    <div class="text-primary font-bold text-xl sm:text-2xl">Arcade</div>
+                    <div
+                        class="font-label-caps text-xs font-bold tracking-widest uppercase text-on-surface-variant mt-1 !font-medium">
+                        Genre</div>
+                </div>
+                <div class="glass-panel rounded-2xl p-4 text-center">
+                    <div class="text-secondary font-bold text-xl sm:text-2xl">Unity · C#</div>
+                    <div
+                        class="font-label-caps text-xs font-bold tracking-widest uppercase text-on-surface-variant mt-1 !font-medium">
+                        Tech</div>
+                </div>
+                <div class="glass-panel rounded-2xl p-4 text-center">
+                    <div class="text-tertiary font-bold text-xl sm:text-2xl">5</div>
+                    <div
+                        class="font-label-caps text-xs font-bold tracking-widest uppercase text-on-surface-variant mt-1 !font-medium">
+                        Mini-games</div>
+                </div>
+                <div class="glass-panel rounded-2xl p-4 text-center">
+                    <div class="text-primary font-bold text-xl sm:text-2xl">2D</div>
+                    <div
+                        class="font-label-caps text-xs font-bold tracking-widest uppercase text-on-surface-variant mt-1 !font-medium">
+                        Perspective</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Game -->
+        <section id="game" class="px-4 sm:px-8 md:px-16 lg:px-20 py-16 relative">
+            <div class="max-w-[1440px] mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl sm:text-4xl font-bold font-headline-lg mb-3">Fly. Land. Play.</h2>
+                    <p class="text-on-surface-variant max-w-xl mx-auto">Dodge pipes as the run speeds up, then land on a
+                        glowing platform to jump into a mini-game.</p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-16">
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-primary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-primary text-3xl">flight</span>
+                        <h4 class="font-bold mt-3">1 · Fly</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Dodge pipes as speed ramps up.</p>
+                    </div>
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-secondary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-secondary text-3xl">south</span>
+                        <h4 class="font-bold mt-3">2 · Land</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Drop onto a glowing platform.</p>
+                    </div>
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-tertiary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-tertiary text-3xl">extension</span>
+                        <h4 class="font-bold mt-3">3 · Play</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Beat a quick mini-game.</p>
+                    </div>
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-primary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-primary text-3xl">replay</span>
+                        <h4 class="font-bold mt-3">4 · Return</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Back to flight, faster.</p>
+                    </div>
+                </div>
+                <h3 class="font-label-caps text-xs font-bold tracking-widest uppercase text-tertiary mb-5 text-center">
+                    Mini-Games</h3>
+                <div class="flex flex-wrap justify-center gap-3 mb-16">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary/15 border border-primary/20 rounded-full text-xs font-label-mono"><span
+                            class="material-symbols-outlined text-sm">grid_on</span>Sudoku</span><span
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary/15 border border-secondary/20 rounded-full text-xs font-label-mono"><span
+                            class="material-symbols-outlined text-sm">close</span>XOX</span><span
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-tertiary/15 border border-tertiary/20 rounded-full text-xs font-label-mono"><span
+                            class="material-symbols-outlined text-sm">layers</span>Stack the Slabs</span><span
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary/15 border border-primary/20 rounded-full text-xs font-label-mono"><span
+                            class="material-symbols-outlined text-sm">content_cut</span>Fruit Cut</span><span
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary/15 border border-secondary/20 rounded-full text-xs font-label-mono"><span
+                            class="material-symbols-outlined text-sm">speed</span>Vector Dash</span>
+                </div>
+                <h3 class="font-label-caps text-xs font-bold tracking-widest uppercase text-tertiary mb-5 text-center">
+                    Features</h3>
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-primary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-primary text-3xl">trending_up</span>
+                        <h4 class="font-bold mt-3">Endless flight</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Difficulty climbs over time.</p>
+                    </div>
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-secondary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-secondary text-3xl">person</span>
+                        <h4 class="font-bold mt-3">Custom player</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Pick a character and name.</p>
+                    </div>
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-tertiary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-tertiary text-3xl">stars</span>
+                        <h4 class="font-bold mt-3">Saved progress</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Points and personal bests persist.</p>
+                    </div>
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-primary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-primary text-3xl">query_stats</span>
+                        <h4 class="font-bold mt-3">Run stats</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Top speed, distance, mini-game points.</p>
+                    </div>
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-secondary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-secondary text-3xl">shield</span>
+                        <h4 class="font-bold mt-3">Shield idea</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Points become fuel (see Design Lab).</p>
+                    </div>
+                    <div
+                        class="glass-panel rounded-2xl p-5 hover:border-tertiary/40 hover:-translate-y-1 transition-all">
+                        <span class="material-symbols-outlined text-tertiary text-3xl">tune</span>
+                        <h4 class="font-bold mt-3">Tunable</h4>
+                        <p class="text-sm text-on-surface-variant mt-1">Speed, platforms and rewards are exposed.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Design Lab -->
+        <section id="lab" class="px-4 sm:px-8 md:px-16 lg:px-20 py-16 bg-surface-container-lowest/50">
+            <div class="max-w-[1440px] mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl sm:text-4xl font-bold font-headline-lg mb-3">Design Lab</h2>
+                    <p class="text-on-surface-variant max-w-xl mx-auto">How the Platform Detour works, where it breaks,
+                        and how I plan to test the fix.</p>
+                </div>
+                <div class="flex justify-center gap-3 mb-10" role="tablist">
+                    <button data-tab="teardown"
+                        class="tab-btn px-6 py-2.5 rounded-full font-bold text-sm transition-all">Design
+                        Teardown</button>
+                    <button data-tab="brief"
+                        class="tab-btn px-6 py-2.5 rounded-full font-bold text-sm transition-all">Prototype
+                        Brief</button>
+                </div>
+
+                <!-- TEARDOWN -->
+                <div id="tab-teardown" class="tab-panel space-y-10">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                        <div
+                            class="glass-panel rounded-2xl p-5 hover:border-primary/40 hover:-translate-y-1 transition-all">
+                            <span class="material-symbols-outlined text-primary text-3xl">flight</span>
+                            <h4 class="font-bold mt-3">Fantasy</h4>
+                            <p class="text-sm text-on-surface-variant mt-1">A reflex-driven pilot who can gamble on a
+                                side adventure mid-flight.</p>
+                        </div>
+                        <div
+                            class="glass-panel rounded-2xl p-5 hover:border-secondary/40 hover:-translate-y-1 transition-all">
+                            <span class="material-symbols-outlined text-secondary text-3xl">bolt</span>
+                            <h4 class="font-bold mt-3">Target emotion</h4>
+                            <p class="text-sm text-on-surface-variant mt-1">A mode-switch jolt: twitch tension, calm
+                                thinking break, snap back.</p>
+                        </div>
+                        <div
+                            class="glass-panel rounded-2xl p-5 hover:border-tertiary/40 hover:-translate-y-1 transition-all">
+                            <span class="material-symbols-outlined text-tertiary text-3xl">rule</span>
+                            <h4 class="font-bold mt-3">Constraints</h4>
+                            <p class="text-sm text-on-surface-variant mt-1">One tap input, sessions under 3 min, each
+                                mini-game readable in 5 s.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-3xl p-6 sm:p-8">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                            <h4 class="font-label-caps text-xs font-bold tracking-widest uppercase text-primary">Tension
+                                curve</h4><span class="text-xs text-on-surface-variant">Sawtooth: climb, release, higher
+                                climb</span>
+                        </div>
+                        <svg viewBox="0 0 600 170" class="w-full h-auto" role="img"
+                            aria-label="Sawtooth tension curve across teach, first detour and escalate phases">
+                            <defs>
+                                <linearGradient id="tg" x1="0" x2="1">
+                                    <stop offset="0" stop-color="#ddb7ff" />
+                                    <stop offset="1" stop-color="#f751a1" />
+                                </linearGradient>
+                            </defs>
+                            <g stroke="#4d4354" stroke-width="1" stroke-dasharray="3 5">
+                                <line x1="150" y1="10" x2="150" y2="140" />
+                                <line x1="400" y1="10" x2="400" y2="140" />
+                            </g>
+                            <polyline fill="none" stroke="url(#tg)" stroke-width="3" stroke-linejoin="round"
+                                points="10,130 140,85 165,115 300,60 330,100 440,30 470,65 590,15" />
+                            <g fill="#cfc2d6" font-size="12" text-anchor="middle"
+                                font-family="Space Grotesk, sans-serif">
+                                <text x="80" y="160">0–20s TEACH</text><text x="275" y="160">20–60s FIRST
+                                    DETOUR</text><text x="495" y="160">60s+ ESCALATE</text>
+                                <text x="165" y="135" fill="#ffb0cd">Detour</text><text x="330" y="118"
+                                    fill="#ffb0cd">Detour</text><text x="470" y="83" fill="#ffb0cd">Detour</text>
+                            </g>
+                        </svg>
+                        <p class="text-xs text-on-surface-variant mt-3">Platforms appear every ~6–10 pipes. After each
+                            Detour, a 1.5 s protection window eases the return into a faster world.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                        <div
+                            class="glass-panel rounded-2xl p-5 hover:border-primary/40 hover:-translate-y-1 transition-all">
+                            <span class="material-symbols-outlined text-primary text-3xl">swap_vert</span>
+                            <h4 class="font-bold mt-3">Reach vs. Safety</h4>
+                            <p class="text-sm text-on-surface-variant mt-1">Platforms sit low, so reaching one pulls you
+                                off the safe flight line.</p>
+                        </div>
+                        <div
+                            class="glass-panel rounded-2xl p-5 hover:border-secondary/40 hover:-translate-y-1 transition-all">
+                            <span class="material-symbols-outlined text-secondary text-3xl">psychology</span>
+                            <h4 class="font-bold mt-3">Skill switch</h4>
+                            <p class="text-sm text-on-surface-variant mt-1">Reflex flying vs. logic or precision.
+                                Players choose when to commit.</p>
+                        </div>
+                        <div
+                            class="glass-panel rounded-2xl p-5 hover:border-tertiary/40 hover:-translate-y-1 transition-all">
+                            <span class="material-symbols-outlined text-tertiary text-3xl">casino</span>
+                            <h4 class="font-bold mt-3">Risk-reward</h4>
+                            <p class="text-sm text-on-surface-variant mt-1">Risk: the dive. Reward: points. Skipping
+                                costs nothing.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="font-label-caps text-xs font-bold tracking-widest uppercase text-tertiary mb-4">
+                            Design trade-offs</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <details class="glass-panel rounded-2xl group open:border-primary/40">
+                                <summary
+                                    class="flex items-center justify-between gap-4 cursor-pointer list-none p-5 font-bold text-primary">
+                                    Self-contained mini-games<span
+                                        class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+                                </summary>
+                                <p class="px-5 pb-5 text-sm text-on-surface-variant">Quick and readable, but with no
+                                    interaction with the flight world.</p>
+                            </details>
+                            <details class="glass-panel rounded-2xl group open:border-secondary/40">
+                                <summary
+                                    class="flex items-center justify-between gap-4 cursor-pointer list-none p-5 font-bold text-secondary">
+                                    No penalty for skipping or failing<span
+                                        class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+                                </summary>
+                                <p class="px-5 pb-5 text-sm text-on-surface-variant">Keeps the game friendly and stops a
+                                    Detour from feeling like punishment.</p>
+                            </details>
+                            <details class="glass-panel rounded-2xl group open:border-tertiary/40">
+                                <summary
+                                    class="flex items-center justify-between gap-4 cursor-pointer list-none p-5 font-bold text-tertiary">
+                                    Fixed shuffled bag of 5<span
+                                        class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+                                </summary>
+                                <p class="px-5 pb-5 text-sm text-on-surface-variant">Guarantees variety but removes
+                                    player choice.</p>
+                            </details>
+                            <details class="glass-panel rounded-2xl group open:border-primary/40">
+                                <summary
+                                    class="flex items-center justify-between gap-4 cursor-pointer list-none p-5 font-bold text-primary">
+                                    Greybox mini-games<span
+                                        class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+                                </summary>
+                                <p class="px-5 pb-5 text-sm text-on-surface-variant">Simple rules favor clarity over
+                                    spectacle.</p>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-panel rounded-3xl p-6 sm:p-8 border-l-4 border-l-tertiary">
+                            <h4 class="font-label-caps text-xs font-bold tracking-widest uppercase text-tertiary mb-3">
+                                The flaw</h4>
+                            <p class="text-sm sm:text-base text-on-surface-variant mb-5">Detour points only show on the
+                                Game Over screen, so <b class="text-tertiary">skipping platforms is a dominant
+                                    strategy</b>. Payouts are also uneven (points per ~30 s):</p>
+                            <div class="space-y-3 text-xs">
+                                <div>
+                                    <div class="flex justify-between mb-1"><span>XOX</span><span
+                                            class="font-label-mono">~40</span></div>
+                                    <div class="h-2 rounded-full bg-surface-container-highest">
+                                        <div class="h-full w-1/2 rounded-full bg-secondary"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1"><span>Stack the Slabs</span><span
+                                            class="font-label-mono">~80</span></div>
+                                    <div class="h-2 rounded-full bg-surface-container-highest">
+                                        <div class="h-full w-full rounded-full bg-tertiary"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-panel rounded-3xl p-6 sm:p-8 border-l-4 border-l-secondary">
+                            <h4 class="font-label-caps text-xs font-bold tracking-widest uppercase text-secondary mb-3">
+                                The fix · points become Fuel</h4>
+                            <div class="grid grid-cols-3 gap-3 text-center mb-4">
+                                <div class="glass-panel rounded-xl p-3">
+                                    <div class="text-primary font-bold text-lg">25 pts</div>
+                                    <div class="text-[11px] text-on-surface-variant">= 1 Shield</div>
+                                </div>
+                                <div class="glass-panel rounded-xl p-3">
+                                    <div class="text-secondary font-bold text-lg">Cap 2</div>
+                                    <div class="text-[11px] text-on-surface-variant">banked shields</div>
+                                </div>
+                                <div class="glass-panel rounded-xl p-3">
+                                    <div class="text-tertiary font-bold text-lg">1 hit</div>
+                                    <div class="text-[11px] text-on-surface-variant">absorbed each</div>
+                                </div>
+                            </div>
+                            <p class="text-sm text-on-surface-variant">Normalize payouts to points per 30 s and show a
+                                banked-shield icon in the HUD.</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-on-surface-variant text-center flex items-center justify-center gap-2"><span
+                            class="material-symbols-outlined text-base">info</span>Written from the design as built. Not
+                        yet playtested, so the flaw is a design-level observation, not measured data.</p>
+                </div>
+
+                <!-- BRIEF -->
+                <div id="tab-brief" class="tab-panel space-y-10 hidden">
+                    <div class="glass-panel rounded-3xl p-6 sm:p-10 border-l-4 border-l-primary">
+                        <h4 class="font-label-caps text-xs font-bold tracking-widest uppercase text-primary mb-3">The
+                            design question</h4>
+                        <p class="text-lg sm:text-2xl font-semibold leading-snug max-w-4xl">Does turning mini-game
+                            success into a defensive resource make players <span
+                                class="text-tertiary">voluntarily</span> risk landing, without making the game too easy?
+                        </p>
+                        <div class="flex flex-wrap gap-2 mt-6"><span
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary/15 border border-primary/20 rounded-full text-xs font-label-mono"><span
+                                    class="material-symbols-outlined text-sm">web</span>HTML5 Canvas</span><span
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary/15 border border-secondary/20 rounded-full text-xs font-label-mono"><span
+                                    class="material-symbols-outlined text-sm">schedule</span>6 days</span><span
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-tertiary/15 border border-tertiary/20 rounded-full text-xs font-label-mono"><span
+                                    class="material-symbols-outlined text-sm">balance</span>Risk-reward & economy</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-panel rounded-2xl p-6">
+                            <h5 class="flex items-center gap-2 font-bold text-secondary mb-3"><span
+                                    class="material-symbols-outlined">check_circle</span>In scope</h5>
+                            <ul class="space-y-2 text-sm text-on-surface-variant">
+                                <li>• Rectangles and circles, 3 colors</li>
+                                <li>• One input: tap / click / Space</li>
+                                <li>• One ~8 s reflex-timing Detour</li>
+                            </ul>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-6">
+                            <h5 class="flex items-center gap-2 font-bold text-tertiary mb-3"><span
+                                    class="material-symbols-outlined">block</span>Out of scope</h5>
+                            <ul class="space-y-2 text-sm text-on-surface-variant">
+                                <li>• Menus, art, saves, audio polish</li>
+                                <li>• Multiple mini-games</li>
+                                <li>• Character select</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="glass-panel rounded-2xl p-4">
+                            <div class="font-label-mono text-xs text-primary font-bold">DAY 1</div>
+                            <div class="font-bold mt-1">Core flight</div>
+                            <div class="text-xs text-on-surface-variant mt-1">Gravity, tap, pipes</div>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4">
+                            <div class="font-label-mono text-xs text-secondary font-bold">DAYS 2–3</div>
+                            <div class="font-bold mt-1">Detour + economy</div>
+                            <div class="text-xs text-on-surface-variant mt-1">Platform, timing game, shields</div>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4">
+                            <div class="font-label-mono text-xs text-tertiary font-bold">DAY 4</div>
+                            <div class="font-bold mt-1">Tuning panel</div>
+                            <div class="text-xs text-on-surface-variant mt-1">Live tunables</div>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4">
+                            <div class="font-label-mono text-xs text-primary font-bold">DAYS 5–6</div>
+                            <div class="font-bold mt-1">Playtests</div>
+                            <div class="text-xs text-on-surface-variant mt-1">Run sessions, capture</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                        <div class="grid grid-cols-1 gap-4">
+                            <div
+                                class="glass-panel rounded-2xl p-5 hover:border-primary/40 hover:-translate-y-1 transition-all">
+                                <span class="material-symbols-outlined text-primary text-3xl">flight</span>
+                                <h4 class="font-bold mt-3">A · Flight</h4>
+                                <p class="text-sm text-on-surface-variant mt-1">Gravity plus tap impulse; speed rises
+                                    over time.</p>
+                            </div>
+                            <div
+                                class="glass-panel rounded-2xl p-5 hover:border-secondary/40 hover:-translate-y-1 transition-all">
+                                <span class="material-symbols-outlined text-secondary text-3xl">pause_circle</span>
+                                <h4 class="font-bold mt-3">B · Detour</h4>
+                                <p class="text-sm text-on-surface-variant mt-1">Landing freezes the world and starts a
+                                    timing game scoring 0–100.</p>
+                            </div>
+                            <div
+                                class="glass-panel rounded-2xl p-5 hover:border-tertiary/40 hover:-translate-y-1 transition-all">
+                                <span class="material-symbols-outlined text-tertiary text-3xl">shield</span>
+                                <h4 class="font-bold mt-3">C · Shield economy</h4>
+                                <p class="text-sm text-on-surface-variant mt-1">Score converts to shields at a fixed
+                                    rate; a shield absorbs one pipe hit.</p>
+                            </div>
+                        </div>
+                        <div class="glass-panel rounded-3xl p-6 sm:p-8">
+                            <div class="flex items-center justify-between mb-5">
+                                <h4 class="font-label-caps text-xs font-bold tracking-widest uppercase text-secondary">
+                                    Live tuning panel</h4><span class="text-[11px] text-on-surface-variant">5 exposed
+                                    values</span>
+                            </div>
+                            <div class="space-y-5">
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1.5"><span
+                                            class="text-on-surface-variant">Speed ramp rate</span><span
+                                            class="font-label-mono text-primary">1.0×</span></div>
+                                    <div class="h-1.5 rounded-full bg-surface-container-highest">
+                                        <div class="h-full rounded-full bg-gradient-to-r from-primary to-tertiary"
+                                            style="width:55%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1.5"><span
+                                            class="text-on-surface-variant">Platform frequency (pipes
+                                            between)</span><span class="font-label-mono text-primary">8</span></div>
+                                    <div class="h-1.5 rounded-full bg-surface-container-highest">
+                                        <div class="h-full rounded-full bg-gradient-to-r from-primary to-tertiary"
+                                            style="width:40%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1.5"><span
+                                            class="text-on-surface-variant">Platform height</span><span
+                                            class="font-label-mono text-primary">Low</span></div>
+                                    <div class="h-1.5 rounded-full bg-surface-container-highest">
+                                        <div class="h-full rounded-full bg-gradient-to-r from-primary to-tertiary"
+                                            style="width:70%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1.5"><span
+                                            class="text-on-surface-variant">Points per shield</span><span
+                                            class="font-label-mono text-primary">25</span></div>
+                                    <div class="h-1.5 rounded-full bg-surface-container-highest">
+                                        <div class="h-full rounded-full bg-gradient-to-r from-primary to-tertiary"
+                                            style="width:30%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1.5"><span
+                                            class="text-on-surface-variant">Shield cap</span><span
+                                            class="font-label-mono text-primary">2</span></div>
+                                    <div class="h-1.5 rounded-full bg-surface-container-highest">
+                                        <div class="h-full rounded-full bg-gradient-to-r from-primary to-tertiary"
+                                            style="width:20%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-panel rounded-2xl p-6">
+                            <h5 class="flex items-center gap-2 font-bold text-secondary mb-3"><span
+                                    class="material-symbols-outlined">thumb_up</span>Works if…</h5>
+                            <ul class="space-y-2 text-sm text-on-surface-variant">
+                                <li>• 60%+ of platforms are landed on, voluntarily</li>
+                                <li>• Runs last longer than the no-shield version</li>
+                                <li>• Players call it a gamble, not a chore</li>
+                            </ul>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-6">
+                            <h5 class="flex items-center gap-2 font-bold text-tertiary mb-3"><span
+                                    class="material-symbols-outlined">thumb_down</span>Fails if…</h5>
+                            <ul class="space-y-2 text-sm text-on-surface-variant">
+                                <li>• Most players avoid platforms</li>
+                                <li>• Shields make runs far too easy</li>
+                                <li>• Diving for platforms kills more than it earns</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <details class="glass-panel rounded-2xl group open:border-primary/40">
+                            <summary
+                                class="flex items-center justify-between gap-4 cursor-pointer list-none p-5 font-bold text-primary">
+                                Playtest Q1<span
+                                    class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+                            </summary>
+                            <p class="px-5 pb-5 text-sm text-on-surface-variant">“When did you decide to land on a
+                                platform, and why?”</p>
+                        </details>
+                        <details class="glass-panel rounded-2xl group open:border-secondary/40">
+                            <summary
+                                class="flex items-center justify-between gap-4 cursor-pointer list-none p-5 font-bold text-secondary">
+                                Playtest Q2<span
+                                    class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+                            </summary>
+                            <p class="px-5 pb-5 text-sm text-on-surface-variant">“Did you ever avoid one on purpose?
+                                What made you avoid it?”</p>
+                        </details>
+                        <details class="glass-panel rounded-2xl group open:border-tertiary/40">
+                            <summary
+                                class="flex items-center justify-between gap-4 cursor-pointer list-none p-5 font-bold text-tertiary">
+                                Playtest Q3<span
+                                    class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+                            </summary>
+                            <p class="px-5 pb-5 text-sm text-on-surface-variant">“Did the mini-game feel worth the
+                                interruption?”</p>
+                        </details>
+                    </div>
+
+                    <div>
+                        <h4 class="font-label-caps text-xs font-bold tracking-widest uppercase text-tertiary mb-4">Case
+                            study capture list</h4>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div
+                                class="glass-panel rounded-2xl p-5 hover:border-primary/40 hover:-translate-y-1 transition-all">
+                                <span class="material-symbols-outlined text-primary text-3xl">gif_box</span>
+                                <h4 class="font-bold mt-3">GIF</h4>
+                                <p class="text-sm text-on-surface-variant mt-1">Freeze at landing</p>
+                            </div>
+                            <div
+                                class="glass-panel rounded-2xl p-5 hover:border-secondary/40 hover:-translate-y-1 transition-all">
+                                <span class="material-symbols-outlined text-secondary text-3xl">tune</span>
+                                <h4 class="font-bold mt-3">Screenshot</h4>
+                                <p class="text-sm text-on-surface-variant mt-1">Tuning panel</p>
+                            </div>
+                            <div
+                                class="glass-panel rounded-2xl p-5 hover:border-tertiary/40 hover:-translate-y-1 transition-all">
+                                <span class="material-symbols-outlined text-tertiary text-3xl">bar_chart</span>
+                                <h4 class="font-bold mt-3">Chart</h4>
+                                <p class="text-sm text-on-surface-variant mt-1">Landing rate, before vs. after</p>
+                            </div>
+                            <div
+                                class="glass-panel rounded-2xl p-5 hover:border-primary/40 hover:-translate-y-1 transition-all">
+                                <span class="material-symbols-outlined text-primary text-3xl">sticky_note_2</span>
+                                <h4 class="font-bold mt-3">Photo</h4>
+                                <p class="text-sm text-on-surface-variant mt-1">Playtester quote wall</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="px-4 sm:px-8 md:px-16 lg:px-20 py-16 bg-surface-container-lowest/50">
+            <div class="max-w-[1440px] mx-auto">
+                <div class="glass-panel rounded-3xl p-6 sm:p-12 max-w-2xl mx-auto text-center border border-primary/20">
+                    <div
+                        class="w-20 h-20 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center mx-auto mb-6">
+                        <span class="text-3xl font-bold text-primary font-headline-lg">D</span></div>
+                    <h3 class="text-3xl font-bold text-on-surface mb-2 font-headline-lg">Dikshita</h3>
+                    <p class="font-label-caps text-xs font-bold text-primary mb-6 tracking-widest uppercase">Game
+                        Developer · Unity · C#</p>
+                    <p class="text-base text-on-surface-variant mb-8">Passionate about building immersive game
+                        experiences from the ground up. Open to collaboration, internships, and game dev opportunities.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <a href="https://github.com/dikshita-purohit/" target="_blank" rel="noopener"
+                            class="w-full sm:w-auto px-6 py-3 border border-primary text-primary rounded-lg font-bold hover:bg-primary/10 transition-all flex items-center justify-center gap-2"><span
+                                class="material-symbols-outlined text-sm">code</span> GitHub</a>
+                        <a href="index.html#Summon"
+                            class="w-full sm:w-auto px-6 py-3 bg-primary text-on-primary-container rounded-lg font-bold hover:scale-105 transition-transform flex items-center justify-center gap-2"><span
+                                class="material-symbols-outlined text-sm">mail</span> Get in Touch</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer
+            class="bg-surface-container-lowest border-t border-outline-variant/10 px-4 sm:px-8 md:px-16 lg:px-20 py-10 relative z-10">
+            <div
+                class="max-w-[1440px] mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+                <div class="space-y-1">
+                    <div class="font-label-mono text-on-surface text-lg font-medium">Dikshita B</div>
+                    <div class="text-sm text-on-surface-variant">© 2026 Dikshita — All content and trademarks property
+                        of their respective owners.</div>
+                </div>
+                <div
+                    class="flex flex-wrap justify-center gap-x-6 gap-y-2 font-label-caps text-xs tracking-wider uppercase">
+                    <button id="emailLink"
+                        class="text-on-surface-variant hover:text-primary transition-colors uppercase">Email</button>
+                    <a href="https://github.com/dikshita-purohit/" target="_blank" rel="noopener"
+                        class="text-on-surface-variant hover:text-primary transition-colors">GitHub</a>
+                    <a href="https://www.youtube.com/@pixi._.dev7" target="_blank" rel="noopener"
+                        class="text-on-surface-variant hover:text-primary transition-colors">YouTube</a>
+                    <a href="https://dikshita.artstation.com/" target="_blank" rel="noopener"
+                        class="text-on-surface-variant hover:text-primary transition-colors">ArtStation</a>
+                </div>
+            </div>
+        </footer>
+    </main>
+    <script>
+        document.getElementById("emailLink").addEventListener("click", () => {
+            const to = "dikshitapurohitb@gmail.com";
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href = "mailto:" + to;
+            else window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + to, "_blank");
+        });
+        document.querySelectorAll("#nav-menu a").forEach(a => a.addEventListener("click", () => {
+            const t = document.getElementById("nav-toggle"); if (t) t.checked = false;
+        }));
+    </script>
+    <script>
+        const tabs = document.querySelectorAll(".tab-btn"), panels = document.querySelectorAll(".tab-panel");
+        const ON = ["bg-primary", "text-on-primary-container"], OFF = ["border", "border-primary/30", "text-primary"];
+        function show(n) {
+            panels.forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + n));
+            tabs.forEach(b => { const on = b.dataset.tab === n; ON.forEach(c => b.classList.toggle(c, on)); OFF.forEach(c => b.classList.toggle(c, !on)); });
+        }
+        tabs.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+        show("teardown");
+    </script>
+</body>
+
+</html>
